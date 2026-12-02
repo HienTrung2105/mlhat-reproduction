@@ -19,6 +19,7 @@ class MultiLabelLeafPredictor:
         n_estimators: int = 10,
         seed: int = 1,
         prediction_threshold: float = 0.5,
+        seed_knn: bool = False,
     ) -> None:
         if n_labels <= 0:
             raise ValueError("n_labels must be positive")
@@ -35,7 +36,9 @@ class MultiLabelLeafPredictor:
         self.prediction_threshold = prediction_threshold
 
         # Low-complexity classifier: one class represents a complete labelset.
-        self._low_model = neighbors.KNNClassifier(n_neighbors=n_neighbors)
+        # KNNClassifier otherwise creates SWINN with an independent unseeded RNG.
+        engine = neighbors.SWINN(seed=seed) if seed_knn else None
+        self._low_model = neighbors.KNNClassifier(n_neighbors=n_neighbors, engine=engine)
         self._labelset_to_id: dict[tuple[int, ...], int] = {}
         self._id_to_labelset: dict[int, tuple[int, ...]] = {}
 

@@ -1,0 +1,13 @@
+{
+  "experiment": "FINAL-02",
+  "dataset": "SynHPSud",
+  "base_config": "exp2_hyperplane.json",
+  "seed_knn": true,
+  "train_end": 4000,
+  "drift_start": 8001,
+  "stream_end": 12000,
+  "target_label_index": 0,
+  "adwin_delta": 0.002,
+  "signal_window": 1000,
+  "plot_window": 250
+}

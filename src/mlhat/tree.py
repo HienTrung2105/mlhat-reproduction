@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
-from .drift import AdaptiveDriftManager, DriftAction
+from .drift import AdaptiveDriftManager, DriftAction, alternate_bound
 from .interfaces import validate_sample
 from .leaves import MultiLabelLeafPredictor
 from .splitting import NodeStatistics, choose_split
@@ -39,6 +39,20 @@ class DriftEvent:
     action: DriftAction
 
 
+@dataclass(frozen=True)
+class RootDriftObservation:
+    """Pre-training weights, ADWIN estimates and action for one root alternate."""
+
+    sample_index: int
+    node_id: int
+    main_weight: int
+    background_weight: int
+    main_error: float
+    background_error: float | None
+    epsilon_alt: float | None
+    action: DriftAction
+
+
 class MLHATTree:
     """Online multi-label tree with optional node-level drift adaptation."""
 
@@ -49,6 +63,7 @@ class MLHATTree:
         *,
         config: dict[str, object],
         seed: int,
+        record_root_drift: bool = False,
     ) -> None:
         if n_labels <= 0 or n_features <= 0:
             raise ValueError("n_labels and n_features must be positive")
@@ -74,6 +89,8 @@ class MLHATTree:
         self._next_node_id = 0
         self.n_samples = 0
         self.drift_events: list[DriftEvent] = []
+        self.record_root_drift = record_root_drift
+        self.root_drift_trace: list[RootDriftObservation] = []
         self.last_prequential_error: float | None = None
         self.root = self._new_leaf()
 
@@ -88,6 +105,7 @@ class MLHATTree:
             n_estimators=int(high_config["n_estimators"]),  # type: ignore[index]
             seed=self._next_leaf_seed,
             prediction_threshold=self.threshold,
+            seed_knn=bool(self.config.get("seed_knn", False)),
         )
         self._next_leaf_seed += 1
 
@@ -254,12 +272,27 @@ class MLHATTree:
                 background_error = float(np.mean(alternate_prediction != labels))
                 background_weight = background.stats.n_seen
 
+            trace_root = self.record_root_drift and node is self.root
+            # Keep the detector used for this observation if DISCARD clears it.
+            background_detector = manager.background_detector if trace_root else None
             action = manager.observe(
                 main_error,
                 background_error,
                 main_weight=node.stats.n_seen,
                 background_weight=background_weight,
             )
+            if trace_root and (background is not None or action is DriftAction.START_BACKGROUND):
+                active_error = manager.main_error
+                alternate_error = float(background_detector.estimation) if background_detector is not None else None
+                epsilon = None
+                if alternate_error is not None and node.stats.n_seen > 0 and background_weight > self.kappa_alt:
+                    epsilon = alternate_bound(
+                        active_error, alternate_error, node.stats.n_seen, background_weight, self.delta_alt
+                    )
+                self.root_drift_trace.append(RootDriftObservation(
+                    self.n_samples, node.node_id, node.stats.n_seen, background_weight,
+                    active_error, alternate_error, epsilon, action,
+                ))
             if action is not DriftAction.NONE:
                 self.drift_events.append(
                     DriftEvent(self.n_samples, node.node_id, depth, action)

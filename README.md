@@ -8,6 +8,8 @@ Repo đã có cây chính và phép chia trên đặc trưng số, bộ dự đo
 
 Nhóm đã hoàn thành **6 run EXP-01 trên Yeast** và **18 run EXP-02 trên hai stream Hyperplane**, đều có W&B công khai. Phân tích bổ sung của Midterm dùng các run bật/tắt drift đã có trong EXP-02. Phép đối chiếu với tác giả vẫn cần xác minh giao thức đánh giá. Dữ liệu Hugging Face được ghim revision và checksum trong cấu hình hoặc manifest.
 
+Batch Final có **12 run công khai** trên project EXP-02, gắn tag `final-empirics`. [Kết quả và link theo seed](#final--run-wb-theo-seed)
+
 ## Cài đặt và kiểm thử
 
 Repo yêu cầu Python 3.11 trở lên. Trong thư mục gốc:
@@ -101,3 +103,16 @@ Nhóm chạy MLHAT và BR+HAT trên cùng 2.417 mẫu Yeast theo thứ tự ngu�
 | SynHPGrad | MLHAT | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp2830df16218a63401) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp2cb829f55bf517e90) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp26e278b8c0356113a) | 0.121807 ± 0.000175 |
 | SynHPGrad | BR+HAT | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp27528bfc743bd8336) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp22e3847a7d4a9630d) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp2d5742212f6d5001f) | 0.116550 ± 0.012620 |
 | SynHPGrad | MLHAT-no-drift | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp2da20c25df6e0577d) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp2eb47fc013fa2e81e) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/exp2c636191998a5e176) | 0.121401 ± 0.000405 |
+
+## Final — Run W&B theo seed
+
+Đã xác minh cả **12 run Finished** bằng API công khai, gồm cấu hình, metric và biểu đồ. [Project W&B](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2) · [Runner đo](experiments/run_final.py) · [Runner tổng hợp](experiments/report_final.py) · [Checklist Final](docs/final-checklist.md)
+
+| Thí nghiệm | Config | Seed 1 | Seed 2 | Seed 3 | Kết quả |
+| --- | --- | --- | --- | --- | --- |
+| FINAL-01 · `kappa_alt=100` | [config](configs/final01_kappa100.json) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/finalc3e2e4310b755c3d) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/final3c4b2d20246278a7) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/final338daf84e38bcf9a) | 0.261342 ± 0.008978 |
+| FINAL-01 · `kappa_alt=200` | [config](configs/final01_kappa200.json) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/finalff18aeaf5cddc2cf) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/finald9e761b4d7d5e6ca) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/finala11efbe8644b226b) | 0.254924 ± 0.008922 |
+| FINAL-01 · `kappa_alt=500` | [config](configs/final01_kappa500.json) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/finaldffdb532c77b555c) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/final08eff831161f4071) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/final35ed0e139fc7f111) | 0.248790 ± 0.000944 |
+| FINAL-02 · SynHPSud | [config](configs/final02_label_drift.json) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/final99708ae0363e349b) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/finalbcc7eb1e81e2131a) | [run](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2/runs/final548856af6c097eb8) | Hamming báo chậm hơn trung bình 160 ± 32 mẫu |
+
+FINAL-01 báo Example F1 trên mẫu 25.001–27.000 theo mean ± SD mẫu. FINAL-02 báo chênh lệch độ trễ theo cặp giữa Hamming loss và lỗi `class0`. Mỗi run đính kèm JSON phép đo, bảng tổng hợp và hình. Batch đo từ bản làm việc local tại HEAD `76fdd019`. [Uploader JSON đã đo](experiments/upload_final.py)
