@@ -8,7 +8,7 @@ Yêu cầu tối thiểu của milestone 3. [Critical Analysis](https://hcmus-cs
 
 - [x] Viết 3 điểm mạnh, mỗi điểm có cơ chế và bằng chứng.
 - [x] Viết lập luận lý thuyết cho 2 hạn chế và đối chiếu từng dự đoán với kết quả Final.
-- [ ] Viết **2 hướng nghiên cứu tiếp theo trở lên**, nối trực tiếp mỗi hướng với một hạn chế đã nêu.
+- [x] Chốt hai hướng nghiên cứu cho poster. Mỗi hướng nằm ngay dưới hạn chế tương ứng và là đề xuất cho nghiên cứu sau Final.
 
 ### Ba điểm mạnh của MLHAT
 
@@ -24,11 +24,23 @@ Yêu cầu tối thiểu của milestone 3. [Critical Analysis](https://hcmus-cs
 
 **Kiểm chứng bằng FINAL-01.** Dự đoán ở nút gốc là tăng ngưỡng sẽ kéo dài thời gian từ khi mở cây nền đến lần so lỗi đầu tiên. Trên SynHPGrad, ba mức **100 / 200 / 500** cho thời gian chờ lần lượt **96,3 ± 2,3 / 201,0 ± 19,7 / 503,7 ± 12,3 mẫu** (trung bình ± SD qua ba seed). Cả 9 cây nền ở gốc đều bị bỏ. Batch xác nhận độ trễ tới *lần so đầu tiên* ở gốc. Hệ quả đối với nút ít nhận mẫu vẫn là dự đoán lý thuyết. [Biểu đồ FINAL-01](figures/final01-threshold.png) · [9 run theo ngưỡng và seed](#run-wb-theo-seed)
 
+##### Hướng 1 — Điều chỉnh ngưỡng so lỗi theo lưu lượng của nhánh
+
+Ước lượng tỷ lệ mẫu đi tới từng nút từ dữ liệu trước khi mở cây nền. Đặt ngưỡng so lỗi bằng 200 nhân với tỷ lệ đó, kèm một ngưỡng sàn để nhánh thưa vẫn tích lũy đủ quan sát. Giữ ngưỡng tham gia dự đoán ở 200 và dùng cùng cận sai số ở Eq. (16) để quyết định thay hoặc bỏ cây. Cách này cho phép kiểm tra riêng tác dụng của việc **bắt đầu so lỗi sớm hơn**.
+
+Thử trên các stream có drift cục bộ ở nhánh nhận 10%, 50% hoặc 100% số mẫu. Với cùng stream và seed, đối chiếu với ngưỡng cố định 200. Đo số mẫu toàn stream từ lúc mở cây nền tới lần so đầu, Example F1 tại nhánh sau drift và số lần thay nhánh trên luồng đối chứng ổn định. Hướng này đáng theo đuổi nếu nhánh thưa được xét sớm hơn mà vẫn giữ được F1 và không tăng số lần thay nhánh trên đối chứng.
+
 #### 2. Hamming loss làm yếu tín hiệu drift chỉ tác động một nhãn
 
 **Lập luận.** ADWIN trong cấu hình của paper theo dõi Hamming loss, tức tỷ lệ nhãn dự đoán sai trên mỗi mẫu. Với $L$ nhãn có trọng số bằng nhau, nếu xác suất sai của một nhãn tăng $\Delta$ còn các nhãn khác giữ nguyên, kỳ vọng Hamming loss chỉ tăng $\Delta/L$. Vì ADWIN so trung bình lỗi giữa hai đoạn của cửa sổ, một thay đổi lớn ở nhãn quan trọng vẫn có thể tạo chênh lệch nhỏ ở tín hiệu nó quan sát. Ta dự đoán cảnh báo có thể đến muộn hơn khi theo dõi lỗi trung bình. Công thức xác định độ suy giảm tín hiệu, còn độ trễ cụ thể phụ thuộc chuỗi lỗi. [Paper §3.5](https://arxiv.org/html/2410.20242v1#S3.SS5) · [Lựa chọn metric, Bảng 5](https://arxiv.org/html/2410.20242v1#S4.SS2)
 
 **Kiểm chứng bằng FINAL-02.** Trên cùng dự đoán cố định của SynHPSud, nhóm đảo riêng `class0` từ mẫu 8.001. Trong 1.000 mẫu sau mốc, lỗi nhãn tăng **0,480** so với đối chứng và Hamming loss tăng **0,060**, đúng bằng **0,480/8**. ADWIN dùng Hamming báo chậm hơn ADWIN theo `class0` **160 ± 32 mẫu** qua ba seed. Cả hai đều phát hiện ở cả ba lần đảo nhãn. Bộ theo dõi riêng được biết trước nhãn bị đảo, nên phép thử đo cái giá của việc lấy trung bình khi vị trí drift đã biết. [Biểu đồ FINAL-02](figures/final02-label-drift.png) · [3 run theo seed](#run-wb-theo-seed)
+
+##### Hướng 2 — Phát hiện drift theo từng nhãn khi chưa biết nhãn nào đổi
+
+Chạy một ADWIN trên chuỗi lỗi đúng/sai của mỗi nhãn. Khi một bộ phát hiện báo lỗi tăng, ghi thời điểm và nhãn phát cảnh báo. Càng nhiều nhãn thì càng có nhiều cơ hội báo nhầm. Hiệu chỉnh độ nhạy trên các stream ổn định riêng để cả hệ thống có cùng mức báo giả trên 10.000 mẫu với ADWIN dùng Hamming loss, rồi cố định cấu hình trước khi đánh giá.
+
+Mở rộng FINAL-02 bằng cách lần lượt đảo từng nhãn trong tám nhãn, giữ cùng dự đoán và seed giữa hai phương pháp. Chỉ trình đánh giá biết nhãn được đảo. Đo độ trễ, tỷ lệ bỏ sót, tỷ lệ cảnh báo đầu tiên chỉ đúng nhãn và số báo giả trên stream đối chứng mới. Tiêu chí thành công là phát hiện sớm hơn ở cùng mức báo giả, đồng thời chỉ ra được nhãn bị ảnh hưởng.
 
 ## 2. Thiết kế và chạy lab kiểm chứng
 
