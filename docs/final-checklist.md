@@ -16,7 +16,7 @@ Yêu cầu tối thiểu của milestone 3. [Critical Analysis](https://hcmus-cs
 - [x] Tải hai stream từ Hugging Face bằng code, kiểm revision và checksum theo manifest. Giữ thứ tự stream và quy trình **dự đoán → tính metric → học** ở các đoạn có huấn luyện online. FINAL-02 đảo một cột nhãn trong bộ nhớ khi tạo đối chứng.
 - [x] Upload cả 12 run Final vào **project công khai `mlhat-team10-exp2`** với tag `final-empirics` và mã thí nghiệm. Kiểm tra config, seed, metric và biểu đồ qua API không cần đăng nhập. [Project W&B](https://forge.coreweave.com/wandb/ml-group10-24khmt1-2026/mlhat-team10-exp2)
 - [x] Ghi ánh xạ **thí nghiệm → script/config → link W&B từng run → kết quả** trong README. [Bảng run Final trong README](../README.md#final--run-wb-theo-seed)
-- [x] Đưa script, config, hình và hướng dẫn tái lập Final lên nhánh review `codex/final-empirics` của repo GitHub nhóm. [Quy tắc triển khai và tái lập](https://hcmus-cs-ta.github.io/lab-book/intro-ml/project/statement/reproduction/)
+- [x] Đưa script, config, hình và hướng dẫn tái lập Final lên nhánh review `final-empirics` của repo GitHub nhóm. [Quy tắc triển khai và tái lập](https://hcmus-cs-ta.github.io/lab-book/intro-ml/project/statement/reproduction/)
 
 ### Phạm vi chạy
 
