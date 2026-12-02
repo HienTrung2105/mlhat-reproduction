@@ -1,0 +1,8 @@
+{
+  "experiment": "FINAL-01",
+  "dataset": "SynHPGrad",
+  "base_config": "exp2_hyperplane.json",
+  "seed_knn": true,
+  "kappa_alt": 200,
+  "analysis_window": [25001, 27000]
+}
