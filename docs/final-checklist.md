@@ -6,9 +6,29 @@
 
 Yêu cầu tối thiểu của milestone 3. [Critical Analysis](https://hcmus-cs-ta.github.io/lab-book/intro-ml/project/statement/analysis/)
 
-- [ ] Viết **3 điểm mạnh trở lên**, mỗi điểm có lập luận và bằng chứng từ paper hoặc kết quả tái tạo. Với MLHAT, có thể bắt đầu từ tiêu chí chia chung cho nhiều nhãn (§3.4), cơ chế chọn bộ học ở lá theo trạng thái của lá (§3.3, §3.6) và khả năng thay nhánh bị drift tại node (§3.5). Nêu bằng chứng đúng với từng cơ chế và phạm vi của bằng chứng đó. [Paper MLHAT](https://arxiv.org/html/2410.20242v1)
-- [ ] Viết **2 hạn chế lý thuyết trở lên** mà paper còn để ngỏ. Với mỗi hạn chế, chỉ rõ mệnh đề hoặc cơ chế trong paper, điều kiện mà lập luận dựa vào, và dự đoán cụ thể có thể kiểm tra. Rà theo bốn góc trong đề: giả định, độ vững của mệnh đề, mức độ phù hợp của mục tiêu và độ phức tạp hoặc khả năng khái quát.
+- [x] Viết 3 điểm mạnh, mỗi điểm có cơ chế và bằng chứng.
+- [x] Viết lập luận lý thuyết cho 2 hạn chế và đối chiếu từng dự đoán với kết quả Final.
 - [ ] Viết **2 hướng nghiên cứu tiếp theo trở lên**, nối trực tiếp mỗi hướng với một hạn chế đã nêu.
+
+### Ba điểm mạnh của MLHAT
+
+1. **Một phép chia có thể giúp dự đoán nhiều nhãn cùng lúc.** MLHAT chấm mỗi phép chia bằng mức giảm tổng entropy nhị phân của các nhãn. Ví dụ, nếu một nút nhận hai tổ hợp `00` và `11` với tần suất bằng nhau, mỗi nhãn có entropy 1 bit. Một đặc trưng tách đúng hai tổ hợp làm tổng entropy giảm từ 2 bit xuống 0. Ví dụ minh họa trực tiếp lợi ích của một nhánh chung khi hai nhãn cùng phụ thuộc vào một đặc trưng. Công thức dùng xác suất biên của từng nhãn nên phạm vi lập luận dừng ở lợi ích đó. [Paper §3.4, Eq. (8), (10)–(12)](https://arxiv.org/html/2410.20242v1#S3.SS4)
+2. **Mỗi lá có thể chọn bộ dự đoán phù hợp với lượng dữ liệu tại chỗ.** Một lá mới có thể dùng kNN trên các tổ hợp nhãn đã gặp. Một lá đã nhận nhiều mẫu nhưng vẫn khó chia có thể dùng tổ hợp các mô hình hồi quy logistic học theo từng nhãn. Nhờ vậy hai vùng của cùng một cây có thể dùng hai cách dự đoán khác nhau tại cùng một thời điểm. Trong khảo sát của tác giả trên 8 bộ dữ liệu, ngưỡng lượng mẫu tại lá đứng thứ hai về mức ảnh hưởng đến kết quả tối ưu theo subset accuracy. Đây là bằng chứng từ khảo sát tham số của paper. [Paper §3.3](https://arxiv.org/html/2410.20242v1#S3.SS3) · [§4.2, Hình 3 và Bảng 5](https://arxiv.org/html/2410.20242v1#S4.SS2)
+3. **Cây có thể thử một nhánh mới trước khi thay nhánh đang dùng.** Khi lỗi tăng tại một nút, MLHAT huấn luyện cây nền tại nút đó. Nếu cây nền kém hơn đủ rõ, cây chính được giữ lại. Ở pilot của nhóm trên SynHPGrad, lần so đầu cho chênh lệch lỗi *nền trừ chính* là 0,06066, dưới cận 0,08513 nên hai cây tiếp tục học. Đến mẫu 25.719, chênh lệch vượt cận và cây nền bị bỏ. Chuỗi sự kiện này cho thấy một cảnh báo vẫn cho phép giữ nhánh chính sau khi thử phương án thay thế. [Paper §3.5, Eq. (16)](https://arxiv.org/html/2410.20242v1#S3.SS5) · [Log và cận tại hai thời điểm](#kết-quả-pilot-seed-1)
+
+### Hai hạn chế lý thuyết và kết quả kiểm chứng
+
+#### 1. Ngưỡng trọng số cố định khiến nhánh ít nhận mẫu phải chờ lâu
+
+**Lập luận.** Trong bản tái triển khai, cây nền chỉ được so lỗi khi trọng số tích lũy vượt `kappa_alt`. Gọi $p$ là tỷ lệ mẫu của toàn stream đi tới nút đang xét. Nếu tỷ lệ này ổn định và mỗi mẫu tới nút đóng góp trung bình một đơn vị trọng số, thì sau $t$ mẫu toàn stream, trọng số kỳ vọng của cây nền xấp xỉ $pt$. Thời gian tích lũy đủ trọng số vì vậy có quy mô $\kappa_{alt}/p$ mẫu. Một nút chỉ nhận 10% lưu lượng có thể phải chờ khoảng mười lần lâu hơn nút gốc cho cùng ngưỡng. Nếu trạng thái mới của dữ liệu kết thúc trước lúc đủ ngưỡng, cây có thể bỏ lỡ cơ hội xét thay nhánh trong giai đoạn đó. [Paper §3.5–3.6](https://arxiv.org/html/2410.20242v1#S3.SS5) · [Điều kiện so lỗi của nhóm](../src/mlhat/drift.py)
+
+**Kiểm chứng bằng FINAL-01.** Dự đoán ở nút gốc là tăng ngưỡng sẽ kéo dài thời gian từ khi mở cây nền đến lần so lỗi đầu tiên. Trên SynHPGrad, ba mức **100 / 200 / 500** cho thời gian chờ lần lượt **96,3 ± 2,3 / 201,0 ± 19,7 / 503,7 ± 12,3 mẫu** (trung bình ± SD qua ba seed). Cả 9 cây nền ở gốc đều bị bỏ. Batch xác nhận độ trễ tới *lần so đầu tiên* ở gốc. Hệ quả đối với nút ít nhận mẫu vẫn là dự đoán lý thuyết. [Biểu đồ FINAL-01](figures/final01-threshold.png) · [9 run theo ngưỡng và seed](#run-wb-theo-seed)
+
+#### 2. Hamming loss làm yếu tín hiệu drift chỉ tác động một nhãn
+
+**Lập luận.** ADWIN trong cấu hình của paper theo dõi Hamming loss, tức tỷ lệ nhãn dự đoán sai trên mỗi mẫu. Với $L$ nhãn có trọng số bằng nhau, nếu xác suất sai của một nhãn tăng $\Delta$ còn các nhãn khác giữ nguyên, kỳ vọng Hamming loss chỉ tăng $\Delta/L$. Vì ADWIN so trung bình lỗi giữa hai đoạn của cửa sổ, một thay đổi lớn ở nhãn quan trọng vẫn có thể tạo chênh lệch nhỏ ở tín hiệu nó quan sát. Ta dự đoán cảnh báo có thể đến muộn hơn khi theo dõi lỗi trung bình. Công thức xác định độ suy giảm tín hiệu, còn độ trễ cụ thể phụ thuộc chuỗi lỗi. [Paper §3.5](https://arxiv.org/html/2410.20242v1#S3.SS5) · [Lựa chọn metric, Bảng 5](https://arxiv.org/html/2410.20242v1#S4.SS2)
+
+**Kiểm chứng bằng FINAL-02.** Trên cùng dự đoán cố định của SynHPSud, nhóm đảo riêng `class0` từ mẫu 8.001. Trong 1.000 mẫu sau mốc, lỗi nhãn tăng **0,480** so với đối chứng và Hamming loss tăng **0,060**, đúng bằng **0,480/8**. ADWIN dùng Hamming báo chậm hơn ADWIN theo `class0` **160 ± 32 mẫu** qua ba seed. Cả hai đều phát hiện ở cả ba lần đảo nhãn. Bộ theo dõi riêng được biết trước nhãn bị đảo, nên phép thử đo cái giá của việc lấy trung bình khi vị trí drift đã biết. [Biểu đồ FINAL-02](figures/final02-label-drift.png) · [3 run theo seed](#run-wb-theo-seed)
 
 ## 2. Thiết kế và chạy lab kiểm chứng
 
